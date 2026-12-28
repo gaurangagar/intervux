@@ -1,8 +1,18 @@
 import { NextResponse } from "next/server";
 import prisma from "@/src/lib/backend/prisma";
+import { getCurrentUser } from "@/src/lib/backend/current-user";
 
 export async function GET() {
   try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const sessions = await prisma.session.findMany({
       where: {
         status: "active",

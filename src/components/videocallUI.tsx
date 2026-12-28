@@ -111,15 +111,14 @@ export default function VideoCallUI({
         </div>
       </div>
 
-            {/* CHAT */}
+      {/* CHAT */}
 
       {chatClient && channel && (
         <div
-          className={`overflow-hidden rounded-lg border bg-card transition-all duration-200 ${
-            isChatOpen
+          className={`overflow-hidden rounded-lg border bg-card transition-all duration-200 ${isChatOpen
               ? "w-80 opacity-100"
               : "w-0 opacity-0 border-0"
-          }`}
+            }`}
         >
           {isChatOpen && (
             <Chat

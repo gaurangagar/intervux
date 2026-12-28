@@ -102,11 +102,10 @@ function StarRating({
             }
           >
             <Star
-              className={`h-6 w-6 ${
-                active
+              className={`h-6 w-6 ${active
                   ? "fill-yellow-400 text-yellow-400"
                   : "text-muted-foreground"
-              }`}
+                }`}
             />
           </button>
         );
@@ -146,11 +145,11 @@ export default function FeedbackModal({
 
   const average = allRated
     ? (
-        Object.values(ratings).reduce(
-          (a, b) => a + b,
-          0
-        ) / 5
-      ).toFixed(1)
+      Object.values(ratings).reduce(
+        (a, b) => a + b,
+        0
+      ) / 5
+    ).toFixed(1)
     : null;
 
   async function handleSubmit() {
@@ -176,7 +175,7 @@ export default function FeedbackModal({
       const err = error as { response?: { data?: { message?: string } } };
       toast.error(
         err?.response?.data?.message ??
-          "Failed to submit feedback."
+        "Failed to submit feedback."
       );
     }
   }

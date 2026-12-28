@@ -36,6 +36,18 @@ export async function POST(
             );
         }
 
+        if (session.sessionType === "private") {
+            return NextResponse.json(
+                {
+                    message:
+                        "Private sessions can only be joined via invite link",
+                },
+                {
+                    status: 403,
+                }
+            );
+        }
+
         if (session.status !== "active") {
             return NextResponse.json(
                 {
@@ -71,13 +83,31 @@ export async function POST(
             );
         }
 
+        const claimed = await prisma.session.updateMany({
+            where: {
+                id: session.id,
+                participantId: null,
+            },
+            data: {
+                participantId: user.id,
+            },
+        });
+
+        if (claimed.count === 0) {
+            return NextResponse.json(
+                {
+                    message: "Session is full",
+                },
+                {
+                    status: 409,
+                }
+            );
+        }
+
         const updatedSession =
-            await prisma.session.update({
+            await prisma.session.findUnique({
                 where: {
                     id: session.id,
-                },
-                data: {
-                    participantId: user.id,
                 },
 
                 include: {

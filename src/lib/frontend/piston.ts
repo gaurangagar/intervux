@@ -1,14 +1,15 @@
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/execute`;
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api/execute`;
 
 /**
  * @param {string} language - programming language
  * @param {string} code - source code to executed
  * @returns {Promise<{success:boolean, output?:string, error?: string}>}
  */
-export async function executeCode(language:string, code:string):Promise<{success:boolean, output?:string, error?: string}> {
+export async function executeCode(language: string, code: string): Promise<{ success: boolean, output?: string, error?: string }> {
   try {
     const response = await fetch(API_URL, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },

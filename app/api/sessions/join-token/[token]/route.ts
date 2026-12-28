@@ -80,14 +80,26 @@ export async function POST(
         }
 
         if (!session.participantId) {
-            await prisma.session.update({
+            const claimed = await prisma.session.updateMany({
                 where: {
                     id: session.id,
+                    participantId: null,
                 },
                 data: {
                     participantId: user.id,
                 },
             });
+
+            if (claimed.count === 0) {
+                return NextResponse.json(
+                    {
+                        message: "Session is full",
+                    },
+                    {
+                        status: 409,
+                    }
+                );
+            }
 
             try {
                 const channel = chatClient.channel(

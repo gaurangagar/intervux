@@ -81,11 +81,10 @@ export default function RecentSessions({
                 </div>
 
                 <span
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                    session.status === "active"
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium ${session.status === "active"
                       ? "bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-300"
                       : "bg-muted text-muted-foreground"
-                  }`}
+                    }`}
                 >
                   {session.status === "active"
                     ? "Active"

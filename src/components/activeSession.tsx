@@ -111,11 +111,10 @@ export default function ActiveSessions({
                   {/* Right */}
                   <div className="flex items-center gap-3">
                     <span
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                        isFull
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium ${isFull
                           ? "bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300"
                           : "bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-300"
-                      }`}
+                        }`}
                     >
                       {isFull ? "Full" : "Available"}
                     </span>

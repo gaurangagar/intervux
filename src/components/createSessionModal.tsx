@@ -6,7 +6,7 @@ import {
   Plus,
   X,
 } from "lucide-react";
-import  { problems } from "../data/problems";
+import { problems } from "../data/problems";
 
 interface RoomConfig {
   problem: string;

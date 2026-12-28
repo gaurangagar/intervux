@@ -100,11 +100,13 @@ export const sessionApi = {
       method: "GET",
     }),
 
-  getSessionById: (token: string, id: string) =>
-    authenticatedRequest<Session>(token, {
+  getSessionById: async (token: string, id: string): Promise<Session> => {
+    const data = await authenticatedRequest<{ session: Session }>(token, {
       url: `/api/sessions/${id}`,
       method: "GET",
-    }),
+    });
+    return data.session;
+  },
 
   joinSession: (token: string, id: string) =>
     authenticatedRequest<JoinSessionResponse>(token, {

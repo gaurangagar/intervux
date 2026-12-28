@@ -4,7 +4,7 @@ import { ResumeSchema } from "./Schemas/resume-schema";
 
 const structuredLlm = llm.withStructuredOutput(ResumeSchema);
 
-export async function parseResumePDF(pdf:File) {
+export async function parseResumePDF(pdf: File) {
     const emptyResult = {
         rawText: "",
         skills: [],
@@ -21,8 +21,8 @@ export async function parseResumePDF(pdf:File) {
         const docs = await loader.load();
 
         const text = docs
-        .map((doc) => doc.pageContent)
-        .join("\n");
+            .map((doc) => doc.pageContent)
+            .join("\n");
 
         const result = await structuredLlm.invoke(`
         Extract the following information from this resume:
@@ -38,11 +38,11 @@ export async function parseResumePDF(pdf:File) {
         `);
 
         return {
-        rawText: text,
-        skills: result.skills ?? [],
-        projects: result.projects ?? [],
-        experience: result.experience ?? [],
-        education: result.education ?? [],
+            rawText: text,
+            skills: result.skills ?? [],
+            projects: result.projects ?? [],
+            experience: result.experience ?? [],
+            education: result.education ?? [],
         };
     } catch (error) {
         console.error("Error parsing resume PDF:", error);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StreamChat, Channel } from "stream-chat";
 import {
   StreamVideoClient,
@@ -18,11 +18,18 @@ interface UseStreamClientProps {
 
 export function useStreamClient({
   session,
-  loadingSession,
   isHost,
   isParticipant,
 }: UseStreamClientProps) {
   const { getToken } = useAuth();
+  const getTokenRef = useRef(getToken);
+
+  useEffect(() => {
+    getTokenRef.current = getToken;
+  }, [getToken]);
+
+  const callId = session?.callId;
+  const sessionStatus = session?.status;
 
   const [streamClient, setStreamClient] =
     useState<StreamVideoClient | null>(null);
@@ -43,12 +50,12 @@ export function useStreamClient({
     let chatClientInstance: StreamChat | null = null;
 
     const initCall = async () => {
-      if (!session?.callId) return;
+      if (!callId) return;
       if (!isHost && !isParticipant) return;
-      if (session.status === "completed") return;
+      if (sessionStatus === "completed") return;
 
       try {
-        const clerkToken = await getToken();
+        const clerkToken = await getTokenRef.current();
 
         if (!clerkToken) {
           throw new Error("Failed to get Clerk token.");
@@ -72,7 +79,7 @@ export function useStreamClient({
 
         setStreamClient(client);
 
-        videoCall = client.call("default", session.callId);
+        videoCall = client.call("default", callId);
 
         await videoCall.join({
           create: true,
@@ -97,7 +104,7 @@ export function useStreamClient({
 
         const chatChannel = chatClientInstance.channel(
           "messaging",
-          session.callId
+          callId
         );
 
         await chatChannel.watch();
@@ -111,11 +118,12 @@ export function useStreamClient({
       }
     };
 
-    if (session && !loadingSession) {
+    if (callId) {
       initCall();
     }
 
     return () => {
+      if (!videoCall && !chatClientInstance) return;
       (async () => {
         try {
           await videoCall?.leave();
@@ -127,11 +135,10 @@ export function useStreamClient({
       })();
     };
   }, [
-    session,
-    loadingSession,
+    callId,
+    sessionStatus,
     isHost,
     isParticipant,
-    getToken,
   ]);
 
   return {

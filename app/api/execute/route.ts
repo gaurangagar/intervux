@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser } from "@/src/lib/backend/current-user";
 
 const LANGUAGE_MAPPING = {
   cpp: { language: "cpp17", versionIndex: "1" },         // C++17
@@ -9,6 +10,18 @@ const LANGUAGE_MAPPING = {
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized",
+        },
+        { status: 401 }
+      );
+    }
+
     const { language, code } = await req.json();
 
     const languageConfig =
