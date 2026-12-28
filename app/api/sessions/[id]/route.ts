@@ -39,7 +39,6 @@ export async function GET(
           select: {
             id: true,
             name: true,
-            email: true,
             profileImage: true,
             clerkId: true,
           },
@@ -49,7 +48,6 @@ export async function GET(
           select: {
             id: true,
             name: true,
-            email: true,
             profileImage: true,
             clerkId: true,
           },

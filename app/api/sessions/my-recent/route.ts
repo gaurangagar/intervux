@@ -26,7 +26,18 @@ export async function GET(_req: NextRequest) {
                 ],
             },
 
-            include: {
+            select: {
+                id: true,
+                problem: true,
+                difficulty: true,
+                hostId: true,
+                participantId: true,
+                status: true,
+                callId: true,
+                sessionType: true,
+                feedback: true,
+                createdAt: true,
+                updatedAt: true,
                 host: {
                     select: {
                         id: true,

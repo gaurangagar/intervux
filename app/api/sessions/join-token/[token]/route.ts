@@ -49,6 +49,18 @@ export async function POST(
             );
         }
 
+        if (session.hostId === user.id) {
+            return NextResponse.json(
+                {
+                    message:
+                        "You are the host of this session",
+                },
+                {
+                    status: 400,
+                }
+            );
+        }
+
         const userEmail = user.email
             .toLowerCase()
             .trim();
@@ -59,22 +71,11 @@ export async function POST(
         ) {
             return NextResponse.json(
                 {
-                    message: `This invitation was sent to ${session.inviteeEmail}. Please log in with that email to join.`,
+                    message:
+                        "Please log in with the email address that was invited.",
                 },
                 {
                     status: 403,
-                }
-            );
-        }
-
-        if (session.hostId === user.id) {
-            return NextResponse.json(
-                {
-                    message:
-                        "You are the host of this session",
-                },
-                {
-                    status: 400,
                 }
             );
         }
@@ -91,6 +92,21 @@ export async function POST(
             });
 
             if (claimed.count === 0) {
+                const refreshedSession = await prisma.session.findUnique({
+                    where: {
+                        id: session.id,
+                    },
+                    select: {
+                        participantId: true,
+                    },
+                });
+
+                if (refreshedSession?.participantId === user.id) {
+                    return NextResponse.json({
+                        sessionId: session.id,
+                    });
+                }
+
                 return NextResponse.json(
                     {
                         message: "Session is full",

@@ -12,7 +12,7 @@ export async function POST(
 
         if (!user) {
             return NextResponse.json(
-                { error: "Unauthorized" },
+                { message: "Unauthorized" },
                 { status: 401 }
             );
         }
@@ -65,6 +65,49 @@ export async function POST(
             );
         }
 
+        const updatedSession =
+            await prisma.session.update({
+                where: {
+                    id: session.id,
+                },
+                data: {
+                    status: "completed",
+                },
+
+                select: {
+                    id: true,
+                    problem: true,
+                    difficulty: true,
+                    hostId: true,
+                    participantId: true,
+                    status: true,
+                    callId: true,
+                    sessionType: true,
+                    feedback: true,
+                    createdAt: true,
+                    updatedAt: true,
+                    host: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            profileImage: true,
+                            clerkId: true,
+                        },
+                    },
+
+                    participant: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            profileImage: true,
+                            clerkId: true,
+                        },
+                    },
+                },
+            });
+
         try {
             const call = streamClient.video.call(
                 "default",
@@ -94,38 +137,6 @@ export async function POST(
                 error
             );
         }
-
-        const updatedSession =
-            await prisma.session.update({
-                where: {
-                    id: session.id,
-                },
-                data: {
-                    status: "completed",
-                },
-
-                include: {
-                    host: {
-                        select: {
-                            id: true,
-                            name: true,
-                            email: true,
-                            profileImage: true,
-                            clerkId: true,
-                        },
-                    },
-
-                    participant: {
-                        select: {
-                            id: true,
-                            name: true,
-                            email: true,
-                            profileImage: true,
-                            clerkId: true,
-                        },
-                    },
-                },
-            });
 
         return NextResponse.json({
             session: updatedSession,
